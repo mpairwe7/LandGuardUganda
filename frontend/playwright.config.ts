@@ -17,6 +17,10 @@ import { existsSync } from "node:fs";
  *   BASE_URL=http://localhost:3031 bun run e2e
  */
 const HEADLESS_SHELL_CANDIDATES = [
+  // Current user's playwright cache — works for any $HOME, not just the
+  // original shared-box "developer" user.
+  `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell`,
+  `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell`,
   "/home/developer/.cache/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-linux64/chrome-headless-shell",
   "/home/developer/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
 ];
