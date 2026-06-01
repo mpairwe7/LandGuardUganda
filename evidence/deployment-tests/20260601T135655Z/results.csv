@@ -1,0 +1,61 @@
+layer,method,path,expected,actual,latency_ms,ok,notes
+backend,GET,/healthz,200,200,112.9,true,
+backend,ASSERT,/healthz:ok,true,true,,true,
+backend,ASSERT,/healthz:app,landguard-backend,landguard-backend,,true,
+backend,GET,/readyz,200,200,123.7,true,
+backend,ASSERT,/readyz:ok,true,true,,true,
+backend,ASSERT,/readyz:db,ok,ok,,true,
+backend,ASSERT,/readyz:blockchain.provider,mock,mock,,true,"target profile=demo"
+backend,ASSERT,/readyz:fraud_model.loaded,true,true,,true,
+backend,ASSERT,/readyz:audit_chain.verified,true,true,,true,
+backend,ASSERT,/readyz:redis,ok|fallback,fallback,,true,"demo: in-memory fallback acceptable"
+backend,GET,/api/v1/demo/status,200,200,131.2,true,"demo on ⇒ APP_ENV != production"
+backend,ASSERT,/api/v1/demo/status:demo_mode,true,true,,true,
+backend,ASSERT,/healthz:header:Strict-Transport-Security,max-age=31536000,"max-age=31536000; includeSubDomains; preload",,true,
+backend,ASSERT,/healthz:header:X-Content-Type-Options,nosniff,nosniff,,true,
+backend,ASSERT,/healthz:header:X-Frame-Options,DENY,DENY,,true,
+backend,ASSERT,/healthz:header:Referrer-Policy,strict-origin-when-cross-origin,strict-origin-when-cross-origin,,true,
+backend,ASSERT,/healthz:header:Cross-Origin-Opener-Policy,same-origin,same-origin,,true,
+backend,ASSERT,/healthz:header:Permissions-Policy,camera=(self),"camera=(self), microphone=(), geolocation=(self)",,true,
+backend,ASSERT,/healthz:header:Server,landguard,landguard,,true,"must not leak uvicorn"
+backend,ASSERT,/readyz:header:Strict-Transport-Security,max-age=31536000,"max-age=31536000; includeSubDomains; preload",,true,
+backend,ASSERT,/readyz:header:X-Content-Type-Options,nosniff,nosniff,,true,
+backend,ASSERT,/readyz:header:X-Frame-Options,DENY,DENY,,true,
+backend,ASSERT,/readyz:header:Referrer-Policy,strict-origin-when-cross-origin,strict-origin-when-cross-origin,,true,
+backend,ASSERT,/readyz:header:Cross-Origin-Opener-Policy,same-origin,same-origin,,true,
+backend,ASSERT,/readyz:header:Permissions-Policy,camera=(self),"camera=(self), microphone=(), geolocation=(self)",,true,
+backend,ASSERT,/readyz:header:Server,landguard,landguard,,true,"must not leak uvicorn"
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:Strict-Transport-Security,max-age=31536000,"max-age=31536000; includeSubDomains; preload",,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:X-Content-Type-Options,nosniff,nosniff,,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:X-Frame-Options,DENY,DENY,,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:Referrer-Policy,strict-origin-when-cross-origin,strict-origin-when-cross-origin,,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:Cross-Origin-Opener-Policy,same-origin,same-origin,,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:Permissions-Policy,camera=(self),"camera=(self), microphone=(), geolocation=(self)",,true,
+backend,ASSERT,/api/v1/verify/sample-qr-payload:header:Server,landguard,landguard,,true,"must not leak uvicorn"
+backend,ASSERT,cors:preflight-allow-origin,https://landguard-frontend-3d8aba74.renu-01.cranecloud.io,https://landguard-frontend-3d8aba74.renu-01.cranecloud.io,,true,allow-credentials=true
+backend,ASSERT,cors:negative-origin,not-reflected,"<none> (http=400)",,true,"disallowed origin must not be echoed"
+backend,GET,/metrics,200,200,135.2,true,"prometheus text"
+backend,GET,/openapi.json,200,200,130.7,true,
+backend,GET,/docs,200,200,113.5,true,"swagger ungated (ok for showcase)"
+backend,GET,/api/v1/anchors?limit=2,200,200,119.8,true,
+backend,GET,/api/v1/anchors/098f9a5d-8511-4b83-9018-53a30826d3a3,200,200,169.0,true,"first batch by id"
+backend,GET,/api/v1/verify/sample-qr-payload,200,200,61.1,true,
+backend,GET,/api/v1/parcels,401,401,122.0,true,"auth gate — no creds"
+backend,GET,/api/v1/titles,401,401,82.1,true,"auth gate — no creds"
+backend,POST,/api/v1/verify/title,200,200,138.5,true,"sample title: valid=false anchor_status=UNKNOWN reason=title_not_found"
+backend,POST,/api/v1/verify/title,200,200,152.8,true,"bogus title: valid=false reason=title_not_found (expect false/title_not_found)"
+backend,POST,/api/v1/ussd,200,200,106.3,true,"AT menu starts with: CON"
+backend,POST,/api/v1/sms/verify,200,200,116.7,true,"defensive help text"
+backend,GET,/api/v1/parcels,200,200,120.1,true,role=REGISTRAR
+backend,GET,/api/v1/titles,200,200,63.0,true,role=REGISTRAR
+backend,GET,/api/v1/admin/audit/verify/3,200,200,115.9,true,role=AUDITOR
+backend,GET,/api/v1/fraud/score/PARCEL/notscored,404,404,109.3,true,"role=LAND_OFFICER (404=unscored ⇒ auth passed)"
+backend,GET,/api/v1/fraud/score/PARCEL/whatever,403,403,108.3,true,"role=CITIZEN (role gate must reject)"
+backend,ASSERT,auth:x-demo-role-active,grants-access(demo),parcels=200,,true,"in production this header MUST be rejected"
+backend,GET,/api/v1/fraud/reviews,200,200,108.3,true,"known Bug B: 500 on 20260528 run — app bug, not config"
+backend,POST,/api/v1/verify/title,200,200,108.4,true,"real anchored title MITYANA/V1/20260001: valid=true anchor_status=CONFIRMED (proves verifier wired end-to-end)"
+frontend,GET,/api/health,200,200,120.4,true,
+frontend,ASSERT,/api/health:app,landguard-frontend,landguard-frontend,,true,
+frontend,GET,/,200,200,150.8,true,"root serves"
+frontend,ASSERT,bundle:NEXT_PUBLIC_BACKEND_URL,landguard-backend-d1e66f33.renu-01.cranecloud.io,not-in-initial-html,,true,"informational; CORS preflight confirms backend accepts FE origin"
+frontend,ASSERT,proxy-debug:first_working,null(no-egress),null,,true,"documented: RENU pods have no outbound egress; browser-direct CORS is the design"
