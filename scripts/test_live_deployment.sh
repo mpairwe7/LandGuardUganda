@@ -230,12 +230,16 @@ check_status backend GET /api/v1/titles  401 "auth gate — no creds"
 # ---- F. public POST verifiers (idempotent) --------------------------------
 if [ "$RUN_POSTS" = 1 ]; then
   echo "== F. public POST verifiers =="
+  # Regression guard: whatever /sample-qr-payload advertises MUST itself
+  # verify valid=true. This is the exact gap that returned title_not_found
+  # when the seed didn't mint the advertised hero title.
+  do_req GET "$BACKEND/api/v1/verify/sample-qr-payload"; SQR="$(jqget '.title_no')"
   do_req POST "$BACKEND/api/v1/verify/title" -H "Content-Type: application/json" \
-    -d '{"title_no":"UG-MIT-T00007/2026"}'
+    -d "{\"title_no\":\"$SQR\"}"
   V="$(jqget '.valid')"; R="$(jqget '.reason')"; AS="$(jqget '.anchor_status')"
-  ok=false; [ "$REQ_CODE" = 200 ] && ok=true
-  mark "$ok" "verify/title (sample) http=$REQ_CODE valid=$V anchor=$AS"
-  emit backend POST /api/v1/verify/title 200 "$REQ_CODE" "$REQ_MS" "$ok" "sample title: valid=$V anchor_status=$AS reason=$R"
+  ok=false; { [ "$REQ_CODE" = 200 ] && [ "$V" = true ]; } && ok=true
+  mark "$ok" "advertised sample $SQR verifies valid=$V anchor=$AS (must be true)"
+  emit backend POST /api/v1/verify/title 200 "$REQ_CODE" "$REQ_MS" "$ok" "advertised sample $SQR: valid=$V anchor_status=$AS reason=$R — must verify true"
 
   do_req POST "$BACKEND/api/v1/verify/title" -H "Content-Type: application/json" \
     -d '{"title_no":"NOPE-NOT-A-TITLE/0000"}'
