@@ -137,6 +137,24 @@ AUMA_NIN = "CM88110316D2S3"
 
 HERO_PARCEL = make_upi(district_id=3, parcel_number=24718, year=2026)
 
+# The hero parcel's title is the documented showcase title — referenced across
+# DEMO_RUNBOOK.md, the USSD menu example, the /verify QR, the frontend input
+# placeholder, and the docs. It MUST exist and verify; the remaining background
+# titles keep the MITYANA/V1 series.
+HERO_TITLE_NO = "UG-MIT-T00007/2026"
+
+
+def _seed_title_no(idx: int) -> str:
+    """Title number for the ``idx``-th entry of ``title_plan``.
+
+    ``idx == 0`` is the hero parcel → the showcase title ``HERO_TITLE_NO``.
+    Both the ``titles`` INSERT and the ``TITLE_ISSUED`` audit payload call this
+    so the public verifier's ``payload_json LIKE '%"title_no": ...%'`` match
+    lines up between the two loops.
+    """
+    return HERO_TITLE_NO if idx == 0 else f"MITYANA/V1/{20260000 + idx + 1}"
+
+
 _HERO_POLYGON = {
     "type": "Polygon",
     "coordinates": [
@@ -345,7 +363,7 @@ def seed_demo_extras() -> dict[str, int]:
         for idx, (parcel_id, owner_id, registrar_id) in enumerate(title_plan):
             if owner_id is None:
                 continue
-            title_no = f"MITYANA/V1/{20260000 + idx + 1}"
+            title_no = _seed_title_no(idx)
             exists = conn.execute(
                 "SELECT 1 FROM titles WHERE title_no = ?", (title_no,)
             ).fetchone()
@@ -509,7 +527,7 @@ def seed_demo_extras() -> dict[str, int]:
     for idx, (parcel_id, owner_id, registrar_id) in enumerate(title_plan):
         if owner_id is None:
             continue
-        title_no = f"MITYANA/V1/{20260000 + idx + 1}"
+        title_no = _seed_title_no(idx)
         audit_emit(
             event_type="TITLE_ISSUED",
             payload={
