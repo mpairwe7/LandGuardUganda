@@ -68,7 +68,7 @@ jobs:
           : "${DOCKERHUB_TOKEN:?DOCKERHUB_TOKEN secret missing — generate at hub.docker.com → Account Settings → Personal access tokens}"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to Docker Hub
         # docker/login-action@v3 was failing with "malformed HTTP Authorization
