@@ -54,7 +54,7 @@
     "@radix-ui/react-tooltip": "^1.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22.7.0",
+    "@types/node": "^25.9.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/qrcode": "^1.5.5",
