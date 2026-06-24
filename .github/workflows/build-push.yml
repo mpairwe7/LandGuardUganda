@@ -56,7 +56,7 @@ jobs:
     name: ${{ matrix.app }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Validate Docker Hub secrets
         env:
